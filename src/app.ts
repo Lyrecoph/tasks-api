@@ -1,12 +1,9 @@
 import express from "express";
 
-// créer une instance de l'app
-const app = express();
-// définir le port
-const port = 3000;
+// on exporte une instance de l'app
+export const app = express();
 // lire le JSON entrant et remplir la req.body
 app.use(express.json());
-
 // créer la structure de la tâche avec une interface
 interface Task {
   id: number;
@@ -16,11 +13,11 @@ interface Task {
 }
 // type dérivé de task sans l'id pour créer une tâche
 type NewTask = Omit<Task, "id">;
-// type dérivé de task sans l'id tout les champs optionnelle d'une tâche
+// type dérivé de task sans l'id tous les champs optionnels d'une tâche
 type TaskUpdate = Partial<Omit<Task, "id">>;
-// stocker les tâches perdues au démarrage
+// stocker les tâches perdues au redémarrage
 const tasks: Task[] = [];
-// prochain id a attribue s'inscrimente à quand création
+// prochain id à attribuer, incrémenté à chaque création
 let newId = 1;
 
 // convertir l'id de l'url en nombre ou renvoie null s'il est invalide
@@ -42,7 +39,7 @@ app.get("/tasks", (_req, res) => {
   return res.status(200).json(tasks);
 });
 
-// récupèrer une tâche à partir de son ID
+// récupérer une tâche à partir de son ID
 app.get("/tasks/:id", (req, res) => {
   // convertit l'id de l'url en nombre ou renvoie null s'il est invalide
   const id = parseId(req.params.id);
@@ -121,9 +118,4 @@ app.delete("/tasks/:id", (req, res) => {
   tasks.splice(index, 1);
   // renvoie une réponse vide une fois la tâche supprimée
   return res.status(204).send();
-});
-
-// le port sur lequel l'app écoute
-app.listen(port, () => {
-  console.log(`Server listening: http://localhost:${port}`);
 });
