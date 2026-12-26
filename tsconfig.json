@@ -5,7 +5,6 @@
     "moduleResolution": "nodenext",
     "strict": true,
     "noImplicitReturns": true,
-    "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["node"]
