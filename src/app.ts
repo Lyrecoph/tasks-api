@@ -1,9 +1,11 @@
 import express from "express";
+import { NewTaskSchema } from "./schemas.js";
 
 // on exporte une instance de l'app
 export const app = express();
 // lire le JSON entrant et remplir la req.body
 app.use(express.json());
+
 // créer la structure de la tâche avec une interface
 interface Task {
   id: number;
@@ -11,9 +13,7 @@ interface Task {
   done: boolean;
   dueDate?: Date;
 }
-// type dérivé de task sans l'id pour créer une tâche
-type NewTask = Omit<Task, "id">;
-// type dérivé de task sans l'id tous les champs optionnels d'une tâche
+// type dérivé de task sans l'id pour la mise à jour partielle
 type TaskUpdate = Partial<Omit<Task, "id">>;
 // stocker les tâches perdues au redémarrage
 const tasks: Task[] = [];
@@ -21,7 +21,7 @@ const tasks: Task[] = [];
 let newId = 1;
 
 // convertir l'id de l'url en nombre ou renvoie null s'il est invalide
-function parseId(rawId:string): number | null {
+function parseId(rawId: string): number | null {
   // convertir l'id en nombre
   const id = Number(rawId);
   // vérifie si l'id est un entier positif sinon renvoie null
@@ -29,10 +29,11 @@ function parseId(rawId:string): number | null {
   // renvoie un nombre
   return id;
 }
+
 // vérifie si le serveur est bien démarré
-app.get('/health', (_req,res) => {
-  return res.status(200).json({ ok:true });
-})
+app.get("/health", (_req, res) => {
+  return res.status(200).json({ ok: true });
+});
 
 // récupère la liste des tâches
 app.get("/tasks", (_req, res) => {
@@ -60,15 +61,31 @@ app.get("/tasks/:id", (req, res) => {
 
 // créer une tâche
 app.post("/tasks", (req, res) => {
-  // on récupère les données de l'utilisateur
-  const body: NewTask = req.body;
-  // créer une nouvelle tâche
+  // 1. Aucun corps : si req.body vaut undefined, on refuse avec 400
+  if (req.body === undefined) {
+    return res.status(400).json({ error: "Request body is required" });
+  }
+
+  // 2. Valider le corps entrant avec Zod (sans lever d'exception)
+  const result = NewTaskSchema.safeParse(req.body);
+
+  // 3. Si la validation échoue, renvoyer le message de la première erreur
+  if (!result.success) {
+    const firstIssue = result.error.issues[0];
+    return res
+      .status(400)
+      .json({ error: firstIssue?.message ?? "Invalid request body" });
+  }
+
+  // 4. Construire la tâche à partir de result.data (données nettoyées et typées)
+  const { title, done, dueDate } = result.data;
   const newTask: Task = {
     id: newId++,
-    title: body.title,
-    done: body.done,
-    ...(body.dueDate !== undefined ? { dueDate: new Date(body.dueDate) } : {}),
+    title,
+    done,
+    ...(dueDate !== undefined ? { dueDate: new Date(dueDate) } : {}),
   };
+
   // ajouter de la tâche dans le tableau
   tasks.push(newTask);
 
