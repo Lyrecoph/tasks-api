@@ -120,3 +120,33 @@ describe("POST /tasks", () => {
     expect(after.body).toHaveLength(before.body.length);
   });  
 });
+
+describe("CORS", () => {
+  const allowedOrigin = "http://localhost:5173";
+
+  it("allows the Vite dev origin to read responses", async () => {
+    const res = await request(app).get("/health").set("Origin", allowedOrigin);
+
+    expect(res.headers["access-control-allow-origin"]).toBe(allowedOrigin);
+  });
+
+  it("does not allow an unknown origin", async () => {
+    const res = await request(app)
+      .get("/health")
+      .set("Origin", "http://evil.example");
+
+    expect(res.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+
+  it("answers the preflight request of a JSON POST from the Vite dev origin", async () => {
+    const res = await request(app)
+      .options("/tasks")
+      .set("Origin", allowedOrigin)
+      .set("Access-Control-Request-Method", "POST")
+      .set("Access-Control-Request-Headers", "content-type");
+
+    expect(res.status).toBe(204);
+    expect(res.headers["access-control-allow-origin"]).toBe(allowedOrigin);
+    expect(res.headers["access-control-allow-methods"]).toContain("POST");
+  });
+});
