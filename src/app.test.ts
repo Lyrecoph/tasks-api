@@ -76,7 +76,7 @@ describe("POST /tasks", () => {
   });
 
   // comportement 6
-  it("returns 400 when done is a string instead of a booleant", async () => {
+  it("returns 400 when done is a string instead of a boolean", async () => {
     const before = await request(app).get("/tasks");
 
     const res = await request(app)
@@ -91,7 +91,7 @@ describe("POST /tasks", () => {
   });
 
   // comportement 7
-  it("returns 400 when dueDate is a invalid instead of a date", async () => {
+  it("returns 400 when dueDate is not a valid date", async () => {
     const before = await request(app).get("/tasks");
 
     const res = await request(app)
