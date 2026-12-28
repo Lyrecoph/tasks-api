@@ -1,7 +1,12 @@
 import type { Task } from "./types.ts";
 
-// stocke l'URL de l'API
-const API_URL = "http://localhost:3000";
+// lit l'URL de l'API depuis les variables d'environnement Vite
+const API_URL = import.meta.env.VITE_API_URL;
+
+// vérifie que la variable est bien définie (évite des appels vers "undefined/tasks")
+if (!API_URL) {
+  throw new Error("VITE_API_URL is missing in your .env file");
+}
 
 // récupère les tâches
 export async function getTasks(): Promise<Task[]> {
