@@ -1,8 +1,11 @@
+import cors from "cors";
 import express from "express";
 import { NewTaskSchema } from "./schemas.js";
 
 // on exporte une instance de l'app
 export const app = express();
+// autorise uniquement le front local sur http://localhost:5173 (et gère le preflight OPTIONS en 204)
+app.use(cors({ origin: ["http://localhost:5173"] }));
 // lire le JSON entrant et remplir la req.body
 app.use(express.json());
 
