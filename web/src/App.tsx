@@ -1,14 +1,18 @@
-import { useEffect, useState } from "react";
-import { getTasks } from "./api.ts";
+import { useEffect, useState, type SubmitEvent } from "react";
+import { createTask, getTasks } from "./api.ts";
 import type { Task } from "./types.ts";
 
 export default function App() {
   // liste des tâches récupérées depuis l'API
   const [tasks, setTasks] = useState<Task[]>([]);
+  // état du champ de saisie pour le titre de la nouvelle tâche
+  const [title, setTitle] = useState("");
   // vrai tant que le chargement initial est en cours
   const [loading, setLoading] = useState(true);
-  // message d'erreur si la requête échoue, sinon null
+  // message d'erreur si le chargement initial échoue, sinon null
   const [error, setError] = useState<string | null>(null);
+  // message d'erreur si la création d'une tâche échoue, sinon null
+  const [formError, setFormError] = useState<string | null>(null);
 
   // déclenche le chargement une seule fois au montage du composant
   useEffect(() => {
@@ -46,9 +50,51 @@ export default function App() {
     };
   }, []);
 
+  // soumet le formulaire de création de tâche
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    // empêche le rechargement complet de la page
+    event.preventDefault();
+
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
+      return;
+    }
+
+    // efface l'erreur de la tentative précédente
+    setFormError(null);
+
+    try {
+      // envoie la tâche à l'API puis l'ajoute à partir de l'état précédent
+      const created = await createTask(trimmedTitle);
+      setTasks((current) => [...current, created]);
+      // réinitialise le champ seulement si la création a réussi
+      setTitle("");
+    } catch (err) {
+      // affiche un message lisible sous le formulaire, sans masquer la liste
+      const message =
+        err instanceof Error ? err.message : "Unable to create the task";
+      setFormError(message);
+    }
+  }
+
   return (
     <main>
       <h1>Tasks</h1>
+
+      {/* formulaire affiché hors des conditions de chargement / erreur de la liste */}
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder="New task title"
+          aria-label="New task title"
+        />
+        <button type="submit">Add</button>
+      </form>
+
+      {/* erreur de création : visible sous le formulaire, la liste reste affichée */}
+      {formError && <p role="alert">Error: {formError}</p>}
 
       {/* état de chargement initial */}
       {loading && <p>Loading tasks...</p>}
