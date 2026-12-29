@@ -51,7 +51,7 @@ cd api
 npm test
 ```
 
-* **Current status:** 11 tests passing (`POST /tasks` validation and CORS).
+* **Current status:** 23 tests passing (`POST /tasks` and `PATCH /tasks/:id` validation, and CORS).
 
 ## Project Structure
 
@@ -61,7 +61,6 @@ npm test
 ## Known Limitations
 
 * **In-memory storage:** all tasks are lost whenever the API restarts.
-* **Unvalidated `PATCH` route:** partial updates are not yet validated with Zod, so invalid payloads are not rejected consistently.
 * **No authentication:** all endpoints are publicly accessible.
 * **Incomplete frontend actions:** the UI supports listing and creating tasks, but does not yet include toggling completion, editing, or deleting tasks.
 * **No pending state on the form:** clicking "Add" twice quickly sends two requests.
@@ -70,10 +69,9 @@ npm test
 
 ## Next Steps
 
-* **Validate `PATCH` with Zod:** reject invalid payloads consistently across all write routes.
 * **GitHub Actions CI:** automatically run lint, build, and tests on every push and pull request.
 * **React tests:** verify UI rendering, form submission, and error states without relying only on manual checks.
 * **TanStack Query:** centralize server state, caching, loading/error handling, and list invalidation.
-* **Zod on the frontend:** validate API responses at runtime and share stronger input checks.
+* **Zod on the frontend:** validate API responses at runtime instead of casting them with `as`.
 * **SQLite persistence:** keep tasks across server restarts while keeping local setup lightweight.
 * **Authentication:** restrict access and scope tasks per user before any real deployment.
