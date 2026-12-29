@@ -1,6 +1,6 @@
 import cors from "cors";
 import express from "express";
-import { NewTaskSchema } from "./schemas.js";
+import { NewTaskSchema, UpdateTaskSchema } from "./schemas.js";
 
 // on exporte une instance de l'app
 export const app = express();
@@ -98,11 +98,28 @@ app.post("/tasks", (req, res) => {
 
 // mettre à jour une tâche
 app.patch("/tasks/:id", (req, res) => {
-  // convertit l'id de l'url en nombre ou renvoie null s'il est invalide
+  // 1. convertit l'id de l'url en nombre ou renvoie null s'il est invalide
   const id = parseId(req.params.id);
-  // 400 si l'id est invalide
+  // 2. 400 si l'id est invalide
   if (id === null) {
     return res.status(400).json({ error: "Invalid task id" });
+  }
+  // 3. Aucun corps : si req.body vaut undefined, on refuse avec 400
+  if (req.body === undefined) {
+    return res.status(400).json({ error: "Request body is required" });
+  }
+  // 4. Valider le corps entrant avec Zod (sans lever d'exception)
+  const result = UpdateTaskSchema.safeParse(req.body);
+  // 5. Si la validation échoue, renvoyer le message de la première erreur
+  if (!result.success) {
+    const firstIssue = result.error.issues[0];
+    return res
+      .status(400)
+      .json({ error: firstIssue?.message ?? "Invalid request body" });
+  }
+  // 6. 400 si aucun champ n'est présent dans result.data
+  if (Object.keys(result.data).length === 0) {
+    return res.status(400).json({ error: "No fields to update" });
   }
   // cherche la tâche dont l'id est celui de l'url
   const task = tasks.find((t) => t.id === id);
@@ -110,12 +127,12 @@ app.patch("/tasks/:id", (req, res) => {
   if (!task) {
     return res.status(404).json({ error: "Task not found" });
   }
-  // modifications des données envoyées par l'utilisateur
-  const body: TaskUpdate = req.body;
-  // ne modifie que les champs envoyées
-  if (body.title !== undefined) task.title = body.title;
-  if (body.done !== undefined) task.done = body.done;
-  if (body.dueDate !== undefined) task.dueDate = new Date(body.dueDate);
+  // Construire la mise à jour à partir de result.data (données nettoyées et typées)
+  const { title, done, dueDate } = result.data;
+  // ne modifie que les champs envoyés
+  if (title !== undefined) task.title = title;
+  if (done !== undefined) task.done = done;
+  if (dueDate !== undefined) task.dueDate = new Date(dueDate);
   // renvoie la tâche mise à jour
   return res.status(200).json(task);
 });
