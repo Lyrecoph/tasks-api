@@ -1,5 +1,7 @@
 # Tasks API
 
+![CI](https://github.com/Lyrecoph/tasks-api/actions/workflows/ci.yml/badge.svg?branch=main)
+
 A full-stack task manager built with Express, React, and TypeScript.
 
 ## Tech Stack
@@ -52,6 +54,7 @@ npm test
 ```
 
 * **Current status:** 23 tests passing (`POST /tasks` and `PATCH /tasks/:id` validation, and CORS).
+* **CI:** type-check and tests for `api/`, lint and build for `web/`, run on every push to `main` and on every pull request.
 
 ## Project Structure
 
@@ -64,12 +67,11 @@ npm test
 * **No authentication:** all endpoints are publicly accessible.
 * **Incomplete frontend actions:** the UI supports listing and creating tasks, but does not yet include toggling completion, editing, or deleting tasks.
 * **No pending state on the form:** clicking "Add" twice quickly sends two requests.
-* **No frontend tests or CI yet:** only the backend is covered by automated tests, run manually.
+* **No frontend tests yet:** the CI lints and builds `web/`, but the UI has no automated tests.
 * **Hardcoded CORS origin:** the allowed frontend origin is hardcoded in the API instead of being read from an environment variable.
 
 ## Next Steps
 
-* **GitHub Actions CI:** automatically run lint, build, and tests on every push and pull request.
 * **React tests:** verify UI rendering, form submission, and error states without relying only on manual checks.
 * **TanStack Query:** centralize server state, caching, loading/error handling, and list invalidation.
 * **Zod on the frontend:** validate API responses at runtime instead of casting them with `as`.
