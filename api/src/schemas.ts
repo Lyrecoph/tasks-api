@@ -3,7 +3,12 @@ import { z } from "zod";
 // schema de validation pour créer une tâche
 export const NewTaskSchema = z.object({
   title: z
-    .string({ error: "Title is required" })
+    .string({
+      error: (issue) =>
+        issue.input === undefined
+          ? "Title is required"
+          : "title must be a string",
+    })
     .trim()
     .min(1, "Title is required"),
   done: z.boolean({ error: "done must be a boolean" }).default(false),
