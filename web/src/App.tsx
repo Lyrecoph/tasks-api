@@ -79,7 +79,7 @@ export default function App() {
     }
   }
 
-  // bascule l'état terminé d'une tâche via PATCH /tasks/:id
+  // enregistre l'état coché ou décoché d'une tâche via PATCH /tasks/:id
   async function handleToggle(task: Task, checked: boolean) {
     // efface l'erreur d'action précédente
     setActionError(null);
