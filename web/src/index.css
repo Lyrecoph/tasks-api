@@ -60,6 +60,10 @@ li {
   border-radius: 6px;
 }
 
+.done { 
+  text-decoration: line-through; 
+}
+
 [role="alert"] {
   color: #b42318;
 }

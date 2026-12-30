@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { createTask, getTasks } from "./api.ts";
+import { createTask, getTasks, updateTask } from "./api.ts";
 import type { Task } from "./types.ts";
 
 export default function App() {
@@ -13,6 +13,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   // message d'erreur si la création d'une tâche échoue, sinon null
   const [formError, setFormError] = useState<string | null>(null);
+  // message d'erreur si une action sur une tâche (ex. toggle) échoue, sinon null
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // déclenche le chargement une seule fois au montage du composant
   useEffect(() => {
@@ -77,6 +79,25 @@ export default function App() {
     }
   }
 
+  // enregistre l'état coché ou décoché d'une tâche via PATCH /tasks/:id
+  async function handleToggle(task: Task, checked: boolean) {
+    // efface l'erreur d'action précédente
+    setActionError(null);
+
+    try {
+      // met à jour la tâche côté API puis remplace uniquement l'élément modifié
+      const updated = await updateTask(task.id, { done: checked });
+      setTasks((current) =>
+        current.map((t) => (t.id === updated.id ? updated : t)),
+      );
+    } catch (err) {
+      // affiche un message lisible sous celui du formulaire, sans masquer la liste
+      const message =
+        err instanceof Error ? err.message : "Unable to update the task";
+      setActionError(message);
+    }
+  }
+
   return (
     <main>
       <h1>Tasks</h1>
@@ -96,6 +117,9 @@ export default function App() {
       {/* erreur de création : visible sous le formulaire, la liste reste affichée */}
       {formError && <p role="alert">Error: {formError}</p>}
 
+      {/* erreur d'action sur une tâche : visible sous l'erreur du formulaire */}
+      {actionError && <p role="alert">Error: {actionError}</p>}
+
       {/* état de chargement initial */}
       {loading && <p>Loading tasks...</p>}
 
@@ -110,7 +134,18 @@ export default function App() {
         <ul>
           {tasks.map((task) => (
             <li key={task.id}>
-              {task.title} {task.done ? "✓" : ""}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={task.done}
+                  onChange={(event) =>
+                    void handleToggle(task, event.target.checked)
+                  }
+                />
+                <span className={task.done ? "done" : undefined}>
+                  {task.title}
+                </span>
+              </label>
             </li>
           ))}
         </ul>

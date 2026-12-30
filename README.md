@@ -59,13 +59,13 @@ npm test
 ## Project Structure
 
 * `api/` — Express 5 REST API, Zod validation schemas, in-memory store, and Vitest/Supertest suite.
-* `web/` — React + Vite frontend that fetches and creates tasks via the API.
+* `web/` — React + Vite frontend that lists, creates and completes tasks via the API.
 
 ## Known Limitations
 
 * **In-memory storage:** all tasks are lost whenever the API restarts.
 * **No authentication:** all endpoints are publicly accessible.
-* **Incomplete frontend actions:** the UI supports listing and creating tasks, but does not yet include toggling completion, editing, or deleting tasks.
+* **Incomplete frontend actions:** the UI supports listing, creating and completing tasks, but does not yet include editing or deleting tasks.
 * **No pending state on the form:** clicking "Add" twice quickly sends two requests.
 * **No frontend tests yet:** the CI lints and builds `web/`, but the UI has no automated tests.
 * **Hardcoded CORS origin:** the allowed frontend origin is hardcoded in the API instead of being read from an environment variable.
