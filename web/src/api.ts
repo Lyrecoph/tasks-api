@@ -39,3 +39,23 @@ export async function createTask(title: string): Promise<Task> {
   // récupère et renvoie la tâche créée par l'API
   return res.json() as Promise<Task>;
 }
+
+// met à jour une tâche
+export async function updateTask(id: number, changes: { done: boolean }): Promise<Task> {
+  // envoie la requête PATCH
+  const res = await fetch(`${API_URL}/tasks/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(changes),
+  });
+
+  // vérifie que le statut HTTP est un succès (2xx)
+  if (!res.ok) {
+    throw new Error(`Error while updating the task (${res.status})`);
+  }
+
+  // récupère et renvoie la tâche mise à jour par l'API
+  return res.json() as Promise<Task>;
+}
